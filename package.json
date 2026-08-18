@@ -1,0 +1,18 @@
+{
+  "name": "stt-normalize",
+  "version": "0.1.0",
+  "description": "Normalize speech-to-text (STT/ASR) output for voice AI pipelines: spoken numbers, phone numbers, ZIP codes, dates, and filler words.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test tests/basic.test.js"
+  },
+  "keywords": ["stt", "asr", "speech-to-text", "voice-ai", "normalization", "ivr", "dtmf", "nlp"],
+  "author": "Naveen Kumar <naveenkumar59835@gmail.com> (https://naveenkumars.in)",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  }
+}
