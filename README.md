@@ -15,8 +15,8 @@ npm install stt-normalize
 ```ts
 import { normalizePhone, normalizeZip, wordsToDigits, stripFillers, parseSpokenDate } from "stt-normalize";
 
-normalizePhone("my number is eight eight two five four eight six six one two");
-// "8825486612"
+normalizePhone("my number is nine zero eight eight eight nine nine zero nine eight");
+// "9088899098"
 
 normalizeZip("oh seven six three oh");
 // "07630"  — "oh" and "naught" handled
