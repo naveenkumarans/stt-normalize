@@ -1,27 +1,39 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { buildBoostConfig, mergeBoostSets } = require("../dist/index");
+// tests run against compiled dist; run `npm run build` first
+const { wordsToDigits } = require("../dist/numbers");
+const { normalizePhone, isValidPhone } = require("../dist/phone");
+const { normalizeZip, isValidZip } = require("../dist/zip");
+const { stripFillers } = require("../dist/fillers");
+const { parseSpokenDate } = require("../dist/dates");
 
-test("dedupe keeps highest weight", () => {
-  const c = buildBoostConfig(["Metformin", { phrase: "metformin", weight: 15 }]);
-  assert.strictEqual(c.length, 1);
-  assert.strictEqual(c[0].weight, 15);
+test("spoken digits with oh/naught", () => {
+  assert.strictEqual(wordsToDigits("nine oh two one oh", { aggressive: true }), "90210");
+  assert.strictEqual(wordsToDigits("naught seven six", { aggressive: true }), "076");
 });
 
-test("default weight and clamping", () => {
-  const c = buildBoostConfig(["cardiology", { phrase: "epic fhir", weight: 99 }]);
-  assert.strictEqual(c.find(p => p.phrase === "cardiology").weight, 10);
-  assert.strictEqual(c.find(p => p.phrase === "epic fhir").weight, 20);
+test("double/triple expansion", () => {
+  assert.strictEqual(wordsToDigits("double five nine", { aggressive: true }), "559");
+  assert.strictEqual(wordsToDigits("triple eight", { aggressive: true }), "888");
 });
 
-test("merge golden set with overrides", () => {
-  const golden = buildBoostConfig(["telehealth", "copay"]);
-  const overrides = buildBoostConfig([{ phrase: "copay", weight: 18 }]);
-  const merged = mergeBoostSets(golden, overrides);
-  assert.strictEqual(merged.find(p => p.phrase === "copay").weight, 18);
+test("phone normalization", () => {
+  const p = normalizePhone("my number is eight eight two five four eight six six one two");
+  assert.strictEqual(p, "8825486612");
+  assert.ok(isValidPhone(p));
 });
 
-test("maxPhrases guard", () => {
-  const big = Array.from({ length: 501 }, (_, i) => "term" + i);
-  assert.throws(() => buildBoostConfig(big));
+test("zip normalization", () => {
+  const z = normalizeZip("oh seven six three oh");
+  assert.strictEqual(z, "07630");
+  assert.ok(isValidZip(z));
+});
+
+test("filler stripping", () => {
+  assert.strictEqual(stripFillers("um I want to uh cancel my appointment"), "i want to cancel my appointment");
+});
+
+test("spoken dates", () => {
+  assert.deepStrictEqual(parseSpokenDate("march fifth"), { month: 3, day: 5 });
+  assert.deepStrictEqual(parseSpokenDate("the fifth of march"), { month: 3, day: 5 });
 });
